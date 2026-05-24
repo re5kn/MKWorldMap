@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>OpenLayers EPSG:6680 GeoJSON</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- OpenLayers -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol/ol.css">
+  <script src="https://cdn.jsdelivr.net/npm/ol/dist/ol.js"></script>
+
+  <!-- proj4 -->
+  <script src="https://cdn.jsdelivr.net/npm/proj4/dist/proj4.js"></script>
+
+  <style>
+    #map {
+      width: 100%;
+      height: 500px;
+    }
+    
+#controls {
+      padding: 10px;
+      background: #fff;
+    }
+
+  </style>
+</head>
+<body>
+
+
+<div id="controls">
+  <label><input type="checkbox" value="akuro" checked> akr</label>
+  <label><input type="checkbox" value="hosoro" checked> hsr</label>
+  <label><input type="checkbox" value="C" checked> C</label>
+  
+<label>
+  <input type="checkbox" id="gpToggle" checked>
+  grandprix色分け
+</label>
+
+
+<!-- 全体 -->
+<label>
+  <input type="checkbox" id="koAll" checked>
+  knockout色分け（全体）
+</label>
+
+<div style="margin-left: 20px;">
+  <!-- 個別 -->
+  <label>
+    <input type="checkbox" class="ko-item" value="golden" checked>
+    golden（黄色）
+  </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="spiny" checked>
+    spiny（藍色）
+  </label>
+</div>
+
+
+<label>
+  <input type="checkbox" id="routeToggle" checked>
+  route色分け
+</label>
+
+</div>
+
+
+<div id="map"></div>
+
+<script>
+  // =========================
+  // ①② CRS定義（EPSG:6680）
+  // =========================
+  proj4.defs("EPSG:6680",
+    "+proj=tmerc +lat_0=44 +lon_0=142.25 " +
+    "+k=0.9999 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs"
+  );
+
+
+  ol.proj.proj4.register(proj4);
+
+  // =========================
+  // ③ 地図作成
+  // =========================
+  const map = new ol.Map({
+    target: 'map',
+    layers: [
+      new ol.layer.Tile({
+        source: new ol.source.OSM()
+      })
+    ],
+    view: new ol.View({
+      projection: 'EPSG:3857', // 表示はWeb Mercator
+      center: [0, 0],
+      zoom: 2
+    })
+  });
+
+  // =========================
+  // ④ GeoJSON読み込み
+  // =========================
+  const vectorSource = new ol.source.Vector({
+    url: './data2.geojson',
+    format: new ol.format.GeoJSON({
+      dataProjection: 'EPSG:6680',   // ← GeoJSONの座標系
+      featureProjection: 'EPSG:3857' // ← 地図に表示する座標系
+    })
+  });
+
+let visibleTypes = new Set(['akuro', 'hosoro', 'C']);
+
+
+// route
+const routeColorMap = {
+  "A-B": "#ff0000",
+  "B-C": "#0000ff"
+};
+
+// grandprix
+const grandprixColorMap = {
+  kinoko: "green",
+  test: "black"
+};
+
+// knockout
+const knockoutColorMap = {
+  golden: "yellow",
+  spiny: "indigo"
+};
+
+const colorMap = {
+  akuro: 'red',
+  hosoro: 'blue',
+  C: 'green'
+};
+
+// 状態管理
+let enabledRoutes = new Set(["A-B", "B-C"]);
+let enableRouteColoring = true;
+
+let enableGrandprixColoring = true;
+
+
+// 全体ON/OFF
+let enableKnockoutColoring = true;
+
+// 個別ON/OFF
+let enabledKnockouts = new Set(['golden', 'spiny']);
+
+
+// スタイル
+const defaultStyle = new ol.style.Style({
+  stroke: new ol.style.Stroke({
+    color: '#999',
+    width: 2
+  })
+});
+
+const styleCache = {};
+
+function getStyle(color) {
+  if (!styleCache[color]) {
+    styleCache[color] = new ol.style.Style({
+      stroke: new ol.style.Stroke({
+        color: color,
+        width: 3
+      })
+    });
+  }
+  return styleCache[color];
+}
+
+  
+const vectorLayer = new ol.layer.Vector({
+  source: vectorSource,
+  style: function (feature) {
+    
+// =========================
+    // ① grandprix
+    // =========================
+    if (enableGrandprixColoring) {
+      const gp = feature.get('grandprix');
+
+      if (gp && grandprixColorMap[gp]) {
+        return getStyle(grandprixColorMap[gp]);
+      }
+    }
+
+    
+// =========================
+  // knockout（拡張版）
+  // =========================
+  if (enableKnockoutColoring) {
+    const ko = feature.get('knockout');
+
+    // ✅ 定義されている & 個別ON
+    if (ko && knockoutColorMap[ko] && enabledKnockouts.has(ko)) {
+      return getStyle(knockoutColorMap[ko]);
+    }
+  }
+
+
+    // =========================
+    // ③ route（複数対応）
+    // =========================
+    if (enableRouteColoring) {
+      const routes = feature.get('routes');
+
+      if (routes) {
+        for (let r of routes) {
+          if (enabledRoutes.has(r) && routeColorMap[r]) {
+            return getStyle(routeColorMap[r]);
+          }
+        }
+      }
+    }
+
+    // =========================
+    // ④ デフォルト
+    // =========================
+    return defaultStyle;
+
+  }
+});
+
+
+  map.addLayer(vectorLayer);
+
+  
+vectorSource.on('featuresloadend', () => {
+  console.log(vectorSource.getExtent());
+  map.getView().fit(vectorSource.getExtent());
+});
+
+
+// =========================
+  // UIイベント
+  // =========================
+  document.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      if (cb.checked) {
+        visibleTypes.add(cb.value);
+      } else {
+        visibleTypes.delete(cb.value);
+      }
+      vectorLayer.changed(); // 再描画
+    });
+  });
+  
+document.getElementById('gpToggle').onchange = e => {
+  enableGrandprixColoring = e.target.checked;
+  vectorLayer.changed();
+};
+
+
+// 全体
+document.getElementById('koAll').addEventListener('change', (e) => {
+  enableKnockoutColoring = e.target.checked;
+  vectorLayer.changed();
+});
+
+// 個別
+document.querySelectorAll('.ko-item').forEach(cb => {
+  cb.addEventListener('change', () => {
+    if (cb.checked) {
+      enabledKnockouts.add(cb.value);
+    } else {
+      enabledKnockouts.delete(cb.value);
+    }
+    vectorLayer.changed();
+  });
+});
+
+
+document.getElementById('routeToggle').onchange = e => {
+  enableRouteColoring = e.target.checked;
+  vectorLayer.changed();
+};
+
+
+
+</script>
+
+</body>
+</html>
