@@ -191,14 +191,19 @@ const vectorLayer = new ol.layer.Vector({
 // =========================
   // knockout（拡張版）
   // =========================
-  if (enableKnockoutColoring) {
-    const ko = feature.get('knockout');
+  
+if (enableKnockoutColoring) {
+  const kos = feature.get('knockout'); // ← 配列
 
-    // ✅ 定義されている & 個別ON
-    if (ko && knockoutColorMap[ko] && enabledKnockouts.has(ko)) {
-      return getStyle(knockoutColorMap[ko]);
+  if (Array.isArray(kos)) {
+    for (let ko of kos) {
+      if (knockoutColorMap[ko] && enabledKnockouts.has(ko)) {
+        return getStyle(knockoutColorMap[ko]);
+      }
     }
   }
+}
+
 
 
     // =========================
