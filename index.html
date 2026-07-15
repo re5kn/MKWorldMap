@@ -178,6 +178,8 @@ let enableKnockoutColoring = true;
 // 個別ON/OFF
 let enabledKnockouts = new Set(['golden', 'ice', 'acorn', 'moon', 'cherry', 'spiny', 'cloud', 'heart']);
 
+// 優先順位考慮した配列
+let knockoutPriority = ['golden', 'ice', 'acorn', 'moon', 'cherry', 'spiny', 'cloud', 'heart'];
 
 // スタイル
 const defaultStyle = new ol.style.Style({
@@ -221,18 +223,23 @@ const vectorLayer = new ol.layer.Vector({
 // =========================
   // knockout（拡張版）
   // =========================
-  
 if (enableKnockoutColoring) {
-  const kos = feature.get('knockout3'); // ← 配列
-
+  const kos = feature.get('knockout3');
   if (Array.isArray(kos)) {
-    for (let ko of kos) {
-      if (knockoutColorMap[ko] && enabledKnockouts.has(ko)) {
-        return getStyle(knockoutColorMap[ko]);
+    for (let i = knockoutPriority.length - 1; i >= 0; i--) {
+      const priorityKo = knockoutPriority[i];
+      if (
+        kos.includes(priorityKo) &&
+        enabledKnockouts.has(priorityKo)
+      ) {
+        return getStyle(
+          knockoutColorMap[priorityKo]
+        );
       }
     }
   }
 }
+
 
 
 
@@ -298,14 +305,26 @@ document.getElementById('koAll').addEventListener('change', (e) => {
 // 個別
 document.querySelectorAll('.ko-item').forEach(cb => {
   cb.addEventListener('change', () => {
+
     if (cb.checked) {
       enabledKnockouts.add(cb.value);
+
+      // 最後にクリックした要素を末尾へ
+      knockoutPriority =
+        knockoutPriority.filter(v => v !== cb.value);
+      knockoutPriority.push(cb.value);
+
     } else {
       enabledKnockouts.delete(cb.value);
+
+      knockoutPriority =
+        knockoutPriority.filter(v => v !== cb.value);
     }
+
     vectorLayer.changed();
   });
 });
+
 
 
 document.getElementById('routeToggle').onchange = e => {
