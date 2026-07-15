@@ -52,8 +52,32 @@
     golden（黄色）
   </label>
   <label>
+    <input type="checkbox" class="ko-item" value="ice" checked>
+    ice
+  </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="acorn" checked>
+    acorn
+  </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="moon" checked>
+    moon
+  </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="cherry" checked>
+    cherry
+  </label>
+  <label>
     <input type="checkbox" class="ko-item" value="spiny" checked>
     spiny（藍色）
+  </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="cloud" checked>
+    cloud
+  </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="heart" checked>
+    heart
   </label>
 </div>
 
@@ -126,7 +150,13 @@ const grandprixColorMap = {
 // knockout
 const knockoutColorMap = {
   golden: "yellow",
-  spiny: "indigo"
+  ice: "cyan",
+  acorn: "brown",
+  moon: "gold",
+  cherry: "red",
+  spiny: "indigo",
+  cloud: "grey",
+  heart: "red",
 };
 
 const colorMap = {
@@ -146,7 +176,7 @@ let enableGrandprixColoring = true;
 let enableKnockoutColoring = true;
 
 // 個別ON/OFF
-let enabledKnockouts = new Set(['golden', 'spiny']);
+let enabledKnockouts = new Set(['golden', 'ice', 'acorn', 'moon', 'cherry', 'spiny', 'cloud', 'heart']);
 
 
 // スタイル
