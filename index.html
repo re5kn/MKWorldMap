@@ -79,6 +79,14 @@
     <input type="checkbox" class="ko-item" value="heart" checked>
     heart
   </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="drill" checked>
+    drill
+  </label>
+  <label>
+    <input type="checkbox" class="ko-item" value="boom" checked>
+    boom
+  </label>
 </div>
 
 
@@ -157,6 +165,8 @@ const knockoutColorMap = {
   spiny: "indigo",
   cloud: "grey",
   heart: "red",
+  drill: "silver",
+  boom: "green",
 };
 
 const colorMap = {
@@ -176,10 +186,10 @@ let enableGrandprixColoring = true;
 let enableKnockoutColoring = true;
 
 // 個別ON/OFF
-let enabledKnockouts = new Set(['golden', 'ice', 'acorn', 'moon', 'cherry', 'spiny', 'cloud', 'heart']);
+let enabledKnockouts = new Set(['golden', 'ice', 'acorn', 'moon', 'cherry', 'spiny', 'cloud', 'heart', 'drill', 'boom']);
 
 // 優先順位考慮した配列
-let knockoutPriority = ['golden', 'ice', 'acorn', 'moon', 'cherry', 'spiny', 'cloud', 'heart'];
+let knockoutPriority = ['golden', 'ice', 'acorn', 'moon', 'cherry', 'spiny', 'cloud', 'heart', 'drill', 'boom'];
 
 // スタイル
 const defaultStyle = new ol.style.Style({
