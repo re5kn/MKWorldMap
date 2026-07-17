@@ -123,11 +123,29 @@
       })
     ],
     view: new ol.View({
-      projection: 'EPSG:3857', // 表示はWeb Mercator
+      projection: 'EPSG:6680', // 表示はWeb Mercator
       center: [0, 0],
       zoom: 2
     })
   });
+
+
+const imageLayer = new ol.layer.Image({
+  source: new ol.source.ImageStatic({
+    url: './mkwmap2.png',
+    projection: 'EPSG:6680',
+    imageExtent: [
+      0,
+      -13339.44,
+      15803.34,
+      0
+    ]
+  })
+});
+
+map.addLayer(imageLayer);
+
+
 
   // =========================
   // ④ GeoJSON読み込み
@@ -136,7 +154,6 @@
     url: './data2.geojson',
     format: new ol.format.GeoJSON({
       dataProjection: 'EPSG:6680',   // ← GeoJSONの座標系
-      featureProjection: 'EPSG:3857' // ← 地図に表示する座標系
     })
   });
 
