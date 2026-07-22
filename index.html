@@ -237,11 +237,22 @@ let enabledKnockouts = new Set(['golden']);
 // 優先順位考慮した配列
 let knockoutPriority = ['golden'];
 
+// 選択をハイライト用
+let selectedFeature = null;
+
 // スタイル
 const defaultStyle = new ol.style.Style({
   stroke: new ol.style.Stroke({
     color: '#999',
     width: 2
+  })
+});
+
+// ハイライト用のスタイル
+const highlightStyle = new ol.style.Style({
+  stroke: new ol.style.Stroke({
+    color: '#00ffff',
+    width: 10
   })
 });
 
@@ -280,11 +291,57 @@ function getMultiColorStyle(colors) {
 
   return styles;
 }
-  
+
+// ネオンサイン風
+function getNeonHighlightStyle() {
+  return [
+
+    // 外側の光
+    new ol.style.Style({
+      stroke: new ol.style.Stroke({
+        color: 'rgba(0,255,128,0.2)',
+        width: 20
+      })
+    }),
+
+    // 中間の光
+    new ol.style.Style({
+      stroke: new ol.style.Stroke({
+        color: 'rgba(0,255,128,0.5)',
+        width: 14
+      })
+    }),
+
+    // 本体
+    new ol.style.Style({
+      stroke: new ol.style.Stroke({
+        color: '#00ff80',
+        width: 8
+      })
+    }),
+
+    // 芯
+    new ol.style.Style({
+      stroke: new ol.style.Stroke({
+        color: '#ffffff',
+        width: 3
+      })
+    })
+
+  ];
+}
+
 const vectorLayer = new ol.layer.Vector({
   source: vectorSource,
   style: function (feature) {
-    
+  
+
+  // 選択中なら優先
+    if (feature === selectedFeature) {
+      return getNeonHighlightStyle();
+    }
+
+
 // =========================
     // ① grandprix
     // =========================
@@ -447,6 +504,12 @@ map.on('singleclick', function (evt) {
     <b>grandprix</b>: ${feature.get('grandprix')}<br>
     <b>knockout</b>: ${(feature.get('knockout3') || []).join(', ')}
   `;
+
+  
+  selectedFeature = feature;
+
+  vectorLayer.changed();
+
 });
 
 </script>
