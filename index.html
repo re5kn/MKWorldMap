@@ -123,7 +123,7 @@
       </div>
 
   </div>
-<div id="map"></div>
+  <div id="map"></div>
     <div id="popup" class="popup"></div>
 </div>
 
@@ -203,8 +203,8 @@ const grandprixColorMap = {
 
 // knockout
 const knockoutColorMap = {
-  golden: "yellow",
-  ice: "cyan",
+  golden: ["yellow", "orange"],
+  ice: ["cyan", "green"],
   acorn: "brown",
   moon: "gold",
   cherry: "red",
@@ -259,6 +259,27 @@ function getStyle(color) {
   return styleCache[color];
 }
 
+function getMultiColorStyle(colors) {
+
+  const styles = [];
+
+  let width = colors.length * 3 + 2;
+
+  for (const color of colors) {
+    styles.push(
+      new ol.style.Style({
+        stroke: new ol.style.Stroke({
+          color: color,
+          width: width
+        })
+      })
+    );
+
+    width -= 3;
+  }
+
+  return styles;
+}
   
 const vectorLayer = new ol.layer.Vector({
   source: vectorSource,
@@ -288,9 +309,10 @@ if (enableKnockoutColoring) {
         kos.includes(priorityKo) &&
         enabledKnockouts.has(priorityKo)
       ) {
-        return getStyle(
-          knockoutColorMap[priorityKo]
-        );
+        return getMultiColorStyle(
+              knockoutColorMap[priorityKo]
+            );
+
       }
     }
   }
