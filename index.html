@@ -240,6 +240,8 @@ let knockoutPriority = ['golden'];
 // 選択をハイライト用
 let selectedFeature = null;
 
+let hoveredFeature = null;
+
 // スタイル
 const defaultStyle = new ol.style.Style({
   stroke: new ol.style.Stroke({
@@ -335,6 +337,9 @@ const vectorLayer = new ol.layer.Vector({
   source: vectorSource,
   style: function (feature) {
   
+    if (feature === hoveredFeature) {
+      return getNeonHighlightStyle();
+    }
 
   // 選択中なら優先
     if (feature === selectedFeature) {
@@ -509,6 +514,21 @@ map.on('singleclick', function (evt) {
   selectedFeature = feature;
 
   vectorLayer.changed();
+
+});
+
+// マウスホバー
+map.on('pointermove', function(evt) {
+
+  const feature = map.forEachFeatureAtPixel(
+    evt.pixel,
+    feature => feature
+  );
+
+  if (feature !== hoveredFeature) {
+    hoveredFeature = feature;
+    vectorLayer.changed();
+  }
 
 });
 
