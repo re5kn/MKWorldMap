@@ -47,6 +47,16 @@
       margin-left: 20px;
     }
 
+    .popup {
+      position: absolute;
+      display: none;
+      background: rgb(174, 76, 76);
+      padding: 10px;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      min-width: 200px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
   </style>
 </head>
 <body>
@@ -114,10 +124,10 @@
 
   </div>
 <div id="map"></div>
+    <div id="popup" class="popup"></div>
 </div>
 
 
-<!-- <div id="popup" class="popup"></div> -->
 
 <script>
   // =========================
@@ -373,12 +383,49 @@ document.querySelectorAll('.ko-item').forEach(cb => {
 
 
 
-document.getElementById('routeToggle').onchange = e => {
-  enableRouteColoring = e.target.checked;
-  vectorLayer.changed();
-};
+// document.getElementById('routeToggle').onchange = e => {
+//   enableRouteColoring = e.target.checked;
+//   vectorLayer.changed();
+// };
+
+console.log('map=' ,map);
+// 吹き出しを出す
+const popupElement = document.getElementById('popup');
 
 
+const popup = new ol.Overlay({
+  element: document.getElementById('popup')
+});
+
+
+map.addOverlay(popup);
+
+map.on('singleclick', function (evt) {
+
+  const feature = map.forEachFeatureAtPixel(
+    evt.pixel,
+    feature => feature
+  );
+  console.log(feature);
+
+  popupElement.style.display = 'block';
+  if (!feature) {
+    popup.setPosition(undefined);
+    return;
+  }
+
+  const coordinate = evt.coordinate;
+
+  popup.setPosition(coordinate);
+
+  popupElement.innerHTML = `
+    <b>FID</b>: ${feature.get('fid')}<br>
+    <b>highway</b>: ${feature.get('highway')}<br>
+    <b>type</b>: ${feature.get('type')}<br>
+    <b>grandprix</b>: ${feature.get('grandprix')}<br>
+    <b>knockout</b>: ${(feature.get('knockout3') || []).join(', ')}
+  `;
+});
 
 </script>
 
