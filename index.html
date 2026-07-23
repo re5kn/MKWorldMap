@@ -49,13 +49,20 @@
 
     .popup {
       position: absolute;
-      display: none;
-      background: rgb(174, 76, 76);
+      background: white;
       padding: 10px;
       border: 1px solid #cccccc;
       border-radius: 6px;
-      min-width: 200px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      min-width: 150px;
+    }
+
+    .popup-hover {
+      background: #fffff0;
+    }
+
+    .popup-detail {
+      min-width: 250px;
     }
   </style>
 </head>
@@ -124,7 +131,8 @@
 
   </div>
   <div id="map"></div>
-    <div id="popup" class="popup"></div>
+  <div id="hover-popup" class="popup popup-hover"></div>
+  <div id="detail-popup" class="popup popup-detail"></div>
 </div>
 
 
@@ -242,6 +250,7 @@ let selectedFeature = null;
 
 let hoveredFeature = null;
 
+
 // スタイル
 const defaultStyle = new ol.style.Style({
   stroke: new ol.style.Stroke({
@@ -331,6 +340,13 @@ function getNeonHighlightStyle() {
     })
 
   ];
+}
+
+// 中点ｹﾞﾄｰ
+function getFeatureCenter(feature) {
+  return feature
+    .getGeometry()
+    .getCoordinateAt(0.5);
 }
 
 const vectorLayer = new ol.layer.Vector({
@@ -474,62 +490,117 @@ document.querySelectorAll('.ko-item').forEach(cb => {
 
 console.log('map=' ,map);
 // 吹き出しを出す
-const popupElement = document.getElementById('popup');
+const hoverPopupElement =
+  document.getElementById('hover-popup');
 
+const detailPopupElement =
+  document.getElementById('detail-popup');
 
-const popup = new ol.Overlay({
-  element: document.getElementById('popup')
+const hoverPopup = new ol.Overlay({
+  element: hoverPopupElement,
+  offset: [0, -10],
+  positioning: 'bottom-center'
 });
 
+const detailPopup = new ol.Overlay({
+  element: detailPopupElement,
+  offset: [0, -10],
+  positioning: 'bottom-center'
+});
 
-map.addOverlay(popup);
+map.addOverlay(hoverPopup);
+map.addOverlay(detailPopup);
 
-map.on('singleclick', function (evt) {
+map.on('singleclick', function(evt) {
 
-  const feature = map.forEachFeatureAtPixel(
-    evt.pixel,
-    feature => feature
-  );
-  console.log(feature);
+  const feature =
+    map.forEachFeatureAtPixel(
+      evt.pixel,
+      f => f
+    );
 
-  popupElement.style.display = 'block';
   if (!feature) {
-    popup.setPosition(undefined);
+
+    selectedFeature = null;
+    hoveredFeature = null;
+
+    detailPopup.setPosition(undefined);
+    hoverPopup.setPosition(undefined);
+
+    vectorLayer.changed();
+
     return;
   }
 
-  const coordinate = evt.coordinate;
-
-  popup.setPosition(coordinate);
-
-  popupElement.innerHTML = `
-    <b>FID</b>: ${feature.get('fid')}<br>
-    <b>highway</b>: ${feature.get('highway')}<br>
-    <b>type</b>: ${feature.get('type')}<br>
-    <b>grandprix</b>: ${feature.get('grandprix')}<br>
-    <b>knockout</b>: ${(feature.get('knockout3') || []).join(', ')}
-  `;
-
-  
   selectedFeature = feature;
 
-  vectorLayer.changed();
+  hoverPopup.setPosition(undefined);
 
+  detailPopupElement.innerHTML = `
+    <h4>道路情報</h4>
+
+    <b>FID</b>:
+    ${feature.get('fid')}<br>
+
+    <b>highway</b>:
+    ${feature.get('highway')}<br>
+
+    <b>type</b>:
+    ${feature.get('type')}<br>
+
+    <b>grandprix</b>:
+    ${feature.get('grandprix') || '-'}<br>
+
+    <b>knockout</b>:
+    ${(feature.get('knockout3') || []).join(', ')}
+  `;
+
+  detailPopup.setPosition(
+    getFeatureCenter(feature)
+  );
+
+  vectorLayer.changed();
 });
 
 // マウスホバー
 map.on('pointermove', function(evt) {
 
-  const feature = map.forEachFeatureAtPixel(
-    evt.pixel,
-    feature => feature
-  );
-
-  if (feature !== hoveredFeature) {
-    hoveredFeature = feature;
-    vectorLayer.changed();
+  if (selectedFeature) {
+    return;
   }
 
+  const feature =
+    map.forEachFeatureAtPixel(
+      evt.pixel,
+      f => f
+    );
+
+  map.getTargetElement().style.cursor =
+    feature ? 'pointer' : '';
+
+  if (feature === hoveredFeature) {
+    return;
+  }
+
+  hoveredFeature = feature;
+
+  vectorLayer.changed();
+
+  if (!feature) {
+    hoverPopup.setPosition(undefined);
+    return;
+  }
+
+  hoverPopupElement.innerHTML = `
+    <b>FID:</b>
+    ${feature.get('fid')}
+    <br>
+    <i>show more...</i>
+  `;
+
+  hoverPopup.setPosition(
+    getFeatureCenter(feature)
+  );
 });
 
 </script>
