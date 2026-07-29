@@ -47,6 +47,33 @@
       margin-left: 20px;
     }
 
+    .ko-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ko-icon {
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    /* ON */
+    .ko-item.active .ko-icon {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* OFF */
+    .ko-item.inactive .ko-icon {
+      filter: grayscale(100%);
+      opacity: 0.3;
+    }
+
     .popup {
       position: absolute;
       background: white;
@@ -85,48 +112,48 @@
       knockout色分け（全体）
     </label>
 
-      <div class="indent">
+      <div class="indent" id="knockout-panel">
         <!-- 個別 -->
-        <label>
-          <input type="checkbox" class="ko-item" value="golden" checked>
-          golden
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="ice">
-          ice
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="moon">
-          moon
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="spiny">
-          spiny
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="cherry">
-          cherry
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="acorn">
-          acorn
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="cloud">
-          cloud
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="heart">
-          heart
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="drill">
-          drill
-        </label>
-        <label>
-          <input type="checkbox" class="ko-item" value="boom">
-          boom
-        </label>
+        <div class="ko-item active" data-value="golden">
+          <span class="ko-icon">🪙</span>
+          <span>golden</span>
+        </div>
+        <div class="ko-item inactive" data-value="ice">
+          <span class="ko-icon">❄️</span>
+          <span>ice</span>
+        </div>
+        <div class="ko-item inactive" data-value="moon">
+          <span class="ko-icon">🌙</span>
+          <span>moon</span>
+        </div>
+        <div class="ko-item inactive" data-value="spiny">
+          <span class="ko-icon">🦔</span>
+          <span>spiny</span>
+        </div>
+        <div class="ko-item inactive" data-value="cherry">
+          <span class="ko-icon">🍒</span>
+          <span>cherry</span>
+        </div>
+        <div class="ko-item inactive" data-value="acorn">
+          <span class="ko-icon">🌰</span>
+          <span>acorn</span>
+        </div>
+        <div class="ko-item inactive" data-value="cloud">
+          <span class="ko-icon">☁️</span>
+          <span>cloud</span>
+        </div>
+        <div class="ko-item inactive" data-value="heart">
+          <span class="ko-icon">💖</span>
+          <span>heart</span>
+        </div>
+        <div class="ko-item inactive" data-value="drill">
+          <span class="ko-icon">🪛</span>
+          <span>drill</span>
+        </div>
+        <div class="ko-item inactive" data-value="boom">
+          <span class="ko-icon">🪃</span>
+          <span>boom</span>
+        </div>
       </div>
 
   </div>
@@ -459,29 +486,46 @@ document.getElementById('koAll').addEventListener('change', (e) => {
 });
 
 // 個別
-document.querySelectorAll('.ko-item').forEach(cb => {
-  cb.addEventListener('change', () => {
+document
+  .querySelectorAll('.ko-item')
+  .forEach(item => {
 
-    if (cb.checked) {
-      enabledKnockouts.add(cb.value);
+    item.addEventListener('click', () => {
 
-      // 最後にクリックした要素を末尾へ
-      knockoutPriority =
-        knockoutPriority.filter(v => v !== cb.value);
-      knockoutPriority.push(cb.value);
+      const value =
+        item.dataset.value;
 
-    } else {
-      enabledKnockouts.delete(cb.value);
+      if (enabledKnockouts.has(value)) {
 
-      knockoutPriority =
-        knockoutPriority.filter(v => v !== cb.value);
-    }
+        enabledKnockouts.delete(value);
 
-    vectorLayer.changed();
+        item.classList.remove('active');
+        item.classList.add('inactive');
+
+        knockoutPriority =
+          knockoutPriority.filter(
+            v => v !== value
+          );
+
+      } else {
+
+        enabledKnockouts.add(value);
+
+        item.classList.remove('inactive');
+        item.classList.add('active');
+
+        knockoutPriority =
+          knockoutPriority.filter(
+            v => v !== value
+          );
+
+        knockoutPriority.push(value);
+      }
+
+      vectorLayer.changed();
+    });
+
   });
-});
-
-
 
 // document.getElementById('routeToggle').onchange = e => {
 //   enableRouteColoring = e.target.checked;
