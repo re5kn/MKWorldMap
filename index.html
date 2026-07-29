@@ -74,7 +74,7 @@
   <div id="sidebar">
   
     <label>
-      <input type="checkbox" id="gpToggle" checked>
+      <input type="checkbox" id="gpToggle">
       grandprix色分け
     </label>
 
@@ -205,7 +205,7 @@ const routeColorMap = {
 
 // grandprix
 const grandprixColorMap = {
-  kinoko: "green",
+  kinoko: ["white", "red"],
   test: "black"
 };
 
@@ -233,7 +233,7 @@ const colorMap = {
 let enabledRoutes = new Set(["A-B", "B-C"]);
 let enableRouteColoring = true;
 
-let enableGrandprixColoring = true;
+let enableGrandprixColoring = false;
 
 
 // 全体ON/OFF
@@ -370,7 +370,7 @@ const vectorLayer = new ol.layer.Vector({
       const gp = feature.get('grandprix');
 
       if (gp && grandprixColorMap[gp]) {
-        return getStyle(grandprixColorMap[gp]);
+        return getMultiColorStyle(grandprixColorMap[gp]);
       }
     }
 
