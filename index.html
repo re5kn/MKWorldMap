@@ -498,8 +498,8 @@ const detailPopupElement =
 
 const hoverPopup = new ol.Overlay({
   element: hoverPopupElement,
-  offset: [0, -10],
-  positioning: 'bottom-center'
+  positioning: 'top-left',
+  offset: [15, 15]
 });
 
 const detailPopup = new ol.Overlay({
@@ -599,7 +599,7 @@ map.on('pointermove', function(evt) {
   `;
 
   hoverPopup.setPosition(
-    getFeatureCenter(feature)
+    evt.coordinate
   );
 });
 
