@@ -69,9 +69,29 @@
     }
 
     /* OFF */
-    .ko-item.inactive .ko-icon {
+    .ko-item.inactive .ko-icon,
+    .ko-item.inactive .ko-line,
+    .ko-item.inactive .ko-name {
       filter: grayscale(100%);
       opacity: 0.3;
+    }
+
+    .ko-line {
+      position: relative;
+
+      display: inline-block;
+
+      width: 50px;
+      height: 10px;
+    }
+
+    .ko-line-layer {
+      position: absolute;
+
+      left: 0;
+      width: 100%;
+
+      border-radius: 5px;
     }
 
     .popup {
@@ -116,43 +136,53 @@
         <!-- 個別 -->
         <div class="ko-item active" data-value="golden">
           <span class="ko-icon">🪙</span>
-          <span>golden</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">golden</span>
         </div>
         <div class="ko-item inactive" data-value="ice">
           <span class="ko-icon">❄️</span>
-          <span>ice</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">ice</span>
         </div>
         <div class="ko-item inactive" data-value="moon">
           <span class="ko-icon">🌙</span>
-          <span>moon</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">moon</span>
         </div>
         <div class="ko-item inactive" data-value="spiny">
           <span class="ko-icon">🦔</span>
-          <span>spiny</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">spiny</span>
         </div>
         <div class="ko-item inactive" data-value="cherry">
           <span class="ko-icon">🍒</span>
-          <span>cherry</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">cherry</span>
         </div>
         <div class="ko-item inactive" data-value="acorn">
           <span class="ko-icon">🌰</span>
-          <span>acorn</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">acorn</span>
         </div>
         <div class="ko-item inactive" data-value="cloud">
           <span class="ko-icon">☁️</span>
-          <span>cloud</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">cloud</span>
         </div>
         <div class="ko-item inactive" data-value="heart">
           <span class="ko-icon">💖</span>
-          <span>heart</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">heart</span>
         </div>
         <div class="ko-item inactive" data-value="drill">
           <span class="ko-icon">🪛</span>
-          <span>drill</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">drill</span>
         </div>
         <div class="ko-item inactive" data-value="boom">
           <span class="ko-icon">🪃</span>
-          <span>boom</span>
+          <span class="ko-line"></span>
+          <span class="ko-name">boom</span>
         </div>
       </div>
 
@@ -376,6 +406,35 @@ function getFeatureCenter(feature) {
     .getCoordinateAt(0.5);
 }
 
+function buildLegendLine(container, colors) {
+
+  container.innerHTML = '';
+
+  let height = 10;
+
+  for (const color of colors) {
+
+    const layer =
+      document.createElement('span');
+
+    layer.className =
+      'ko-line-layer';
+
+    layer.style.backgroundColor =
+      color;
+
+    layer.style.height =
+      `${height}px`;
+
+    layer.style.top =
+      `${(10 - height) / 2}px`;
+
+    container.appendChild(layer);
+
+    height -= 4;
+  }
+}
+
 const vectorLayer = new ol.layer.Vector({
   source: vectorSource,
   style: function (feature) {
@@ -531,6 +590,21 @@ document
 //   enableRouteColoring = e.target.checked;
 //   vectorLayer.changed();
 // };
+
+// 左ペインの色分けを出す
+document
+  .querySelectorAll('.ko-item')
+  .forEach(item => {
+
+    const value = item.dataset.value;
+
+    buildLegendLine(
+      item.querySelector('.ko-line'),
+      knockoutColorMap[value]
+    );
+
+  });
+
 
 console.log('map=' ,map);
 // 吹き出しを出す
