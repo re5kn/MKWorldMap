@@ -111,6 +111,12 @@
     .popup-detail {
       min-width: 250px;
     }
+
+    #priority-map {
+      width: 100%;
+      height: 200px;
+      border: 1px solid #ccc;
+    }
   </style>
 </head>
 <body>
@@ -185,7 +191,7 @@
           <span class="ko-name">boom</span>
         </div>
       </div>
-
+    <div id="priority-map"></div>
   </div>
   <div id="map"></div>
   <div id="hover-popup" class="popup popup-hover"></div>
@@ -581,6 +587,9 @@ document
         knockoutPriority.push(value);
       }
 
+      // ミニマップ更新
+      updatePriorityMap();
+
       vectorLayer.changed();
     });
 
@@ -720,6 +729,69 @@ map.on('pointermove', function(evt) {
     evt.coordinate
   );
 });
+
+// 初期表示時のミニマップ
+vectorSource.on('featuresloadend', () => {
+
+  updatePriorityMap();
+
+});
+
+// 縮小版の地図
+const prioritySource =
+  new ol.source.Vector();
+
+const priorityLayer =
+  new ol.layer.Vector({
+    source: prioritySource
+  });
+
+const priorityMap =
+  new ol.Map({
+    target: 'priority-map',
+    layers: [priorityLayer],
+    controls: [],
+    interactions: [],
+    view: new ol.View({
+      center: [0, 0],
+      zoom: 1
+    })
+  });
+
+function updatePriorityMap() {
+
+  prioritySource.clear();
+
+  const current =
+    knockoutPriority[
+      knockoutPriority.length - 1
+    ];
+
+  if (!current) {
+    return;
+  }
+
+  vectorSource.getFeatures()
+    .forEach(feature => {
+
+      const kos =
+        feature.get('knockout3') || [];
+
+      if (kos.includes(current)) {
+        prioritySource.addFeature(
+          feature.clone()
+        );
+      }
+
+    });
+
+  priorityMap.getView().fit(
+    prioritySource.getExtent(),
+    {
+      padding: [10,10,10,10]
+    }
+  );
+}
 
 </script>
 
