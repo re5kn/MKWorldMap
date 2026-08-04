@@ -1,3 +1,9 @@
+import {
+  routeColorMap,
+  grandprixColorMap,
+  knockoutColorMap
+} from './config/colors.js';
+
 // =========================
 // ①② CRS定義（EPSG:6680）
 // =========================
@@ -53,37 +59,7 @@ const vectorSource = new ol.source.Vector({
 let visibleTypes = new Set(['akuro', 'hosoro', 'C']);
 
 
-// route
-const routeColorMap = {
-  "A-B": "#ff0000",
-  "B-C": "#0000ff"
-};
 
-// grandprix
-const grandprixColorMap = {
-  kinoko: ["white", "red"],
-  test: "black"
-};
-
-// knockout
-const knockoutColorMap = {
-  golden: ["#fff850", "#ffc30d"],
-  ice: ["#0074df", "#58d5ec"],
-  moon: ["#624712", "#fff44d"],
-  spiny: ["#1f2549", "#0075e9"],
-  cherry: ["#17c280", "#ff484b"],
-  acorn: ["#f43d1d", "#f4831d"],
-  cloud: ["#1ea36a", "#f0f7fd"],
-  heart: ["#ffdb1b", "#ff4b4d"],
-  drill: ["#ff4605", "#c4c4c4"],
-  boomerang: ["#fafafa", "#00afff"],
-};
-
-const colorMap = {
-  akuro: 'red',
-  hosoro: 'blue',
-  C: 'green'
-};
 
 // 状態管理
 let enabledRoutes = new Set(["A-B", "B-C"]);
