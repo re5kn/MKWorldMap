@@ -4,16 +4,9 @@ import {
   knockoutColorMap
 } from './config/colors.js';
 
-// =========================
-// ①② CRS定義（EPSG:6680）
-// =========================
-proj4.defs("EPSG:6680",
-"+proj=tmerc +lat_0=44 +lon_0=142.25 " +
-"+k=0.9999 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs"
-);
+import { initProjection } from './config/projection.js';
 
-
-ol.proj.proj4.register(proj4);
+initProjection();
 
 // =========================
 // ③ 地図作成
