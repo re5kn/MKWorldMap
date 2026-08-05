@@ -10,6 +10,8 @@ import { appState } from './state/appState.js'
 
 import { defaultStyle, highlightStyle, getStyle, getMultiColorStyle, getNeonHighlightStyle } from './map/style.js';
 
+import { createPriorityMap } from './minimap/priorityMap.js';
+
 initProjection();
 
 // =========================
@@ -54,6 +56,12 @@ const vectorSource = new ol.source.Vector({
 });
 
 
+const {
+    updatePriorityMap
+} = createPriorityMap(
+    vectorSource,
+    appState
+);
 
 
 const styleCache = {};
@@ -392,59 +400,3 @@ vectorSource.on('featuresloadend', () => {
   updatePriorityMap();
 
 });
-
-// 縮小版の地図
-const prioritySource =
-  new ol.source.Vector();
-
-const priorityLayer =
-  new ol.layer.Vector({
-    source: prioritySource
-  });
-
-const priorityMap =
-  new ol.Map({
-    target: 'priority-map',
-    layers: [priorityLayer],
-    controls: [],
-    interactions: [],
-    view: new ol.View({
-      center: [0, 0],
-      zoom: 1
-    })
-  });
-
-function updatePriorityMap() {
-
-  prioritySource.clear();
-
-  const current =
-    appState.knockoutPriority[
-      appState.knockoutPriority.length - 1
-    ];
-
-  if (!current) {
-    return;
-  }
-
-  vectorSource.getFeatures()
-    .forEach(feature => {
-
-      const kos =
-        feature.get('knockout3') || [];
-
-      if (kos.includes(current)) {
-        prioritySource.addFeature(
-          feature.clone()
-        );
-      }
-
-    });
-
-  priorityMap.getView().fit(
-    prioritySource.getExtent(),
-    {
-      padding: [10,10,10,10]
-    }
-  );
-}
