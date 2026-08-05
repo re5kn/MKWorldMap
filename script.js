@@ -6,6 +6,8 @@ import {
 
 import { initProjection } from './config/projection.js';
 
+import { appState } from './state/appState.js'
+
 initProjection();
 
 // =========================
@@ -48,32 +50,6 @@ const vectorSource = new ol.source.Vector({
       dataProjection: 'EPSG:6680',   // ← GeoJSONの座標系
 })
 });
-
-let visibleTypes = new Set(['akuro', 'hosoro', 'C']);
-
-
-
-
-// 状態管理
-let enabledRoutes = new Set(["A-B", "B-C"]);
-let enableRouteColoring = true;
-
-let enableGrandprixColoring = false;
-
-
-// 全体ON/OFF
-let enableKnockoutColoring = true;
-
-// 個別ON/OFF
-let enabledKnockouts = new Set(['golden']);
-
-// 優先順位考慮した配列
-let knockoutPriority = ['golden'];
-
-// 選択をハイライト用
-let selectedFeature = null;
-
-let hoveredFeature = null;
 
 
 // スタイル
@@ -207,12 +183,12 @@ const vectorLayer = new ol.layer.Vector({
   source: vectorSource,
   style: function (feature) {
   
-    if (feature === hoveredFeature) {
+    if (feature === appState.hoveredFeature) {
       return getNeonHighlightStyle();
     }
 
   // 選択中なら優先
-    if (feature === selectedFeature) {
+    if (feature === appState.selectedFeature) {
       return getNeonHighlightStyle();
     }
 
@@ -220,7 +196,7 @@ const vectorLayer = new ol.layer.Vector({
 // =========================
     // ① grandprix
     // =========================
-    if (enableGrandprixColoring) {
+    if (appState.enableGrandprixColoring) {
       const gp = feature.get('grandprix');
 
       if (gp && grandprixColorMap[gp]) {
@@ -232,14 +208,14 @@ const vectorLayer = new ol.layer.Vector({
 // =========================
   // knockout（拡張版）
   // =========================
-if (enableKnockoutColoring) {
+if (appState.enableKnockoutColoring) {
   const kos = feature.get('knockout3');
   if (Array.isArray(kos)) {
-    for (let i = knockoutPriority.length - 1; i >= 0; i--) {
-      const priorityKo = knockoutPriority[i];
+    for (let i = appState.knockoutPriority.length - 1; i >= 0; i--) {
+      const priorityKo = appState.knockoutPriority[i];
       if (
         kos.includes(priorityKo) &&
-        enabledKnockouts.has(priorityKo)
+        appState.enabledKnockouts.has(priorityKo)
       ) {
         return getMultiColorStyle(
               knockoutColorMap[priorityKo]
@@ -256,12 +232,12 @@ if (enableKnockoutColoring) {
     // =========================
     // ③ route（複数対応）
     // =========================
-    if (enableRouteColoring) {
+    if (appState.enableRouteColoring) {
       const routes = feature.get('routes');
 
       if (routes) {
         for (let r of routes) {
-          if (enabledRoutes.has(r) && routeColorMap[r]) {
+          if (appState.enabledRoutes.has(r) && routeColorMap[r]) {
             return getStyle(routeColorMap[r]);
           }
         }
@@ -292,23 +268,23 @@ vectorSource.on('featuresloadend', () => {
   document.querySelectorAll('input[type=checkbox]').forEach(cb => {
     cb.addEventListener('change', () => {
       if (cb.checked) {
-        visibleTypes.add(cb.value);
+        appState.visibleTypes.add(cb.value);
       } else {
-        visibleTypes.delete(cb.value);
+        appState.visibleTypes.delete(cb.value);
       }
       vectorLayer.changed(); // 再描画
     });
   });
   
 document.getElementById('gpToggle').onchange = e => {
-  enableGrandprixColoring = e.target.checked;
+  appState.enableGrandprixColoring = e.target.checked;
   vectorLayer.changed();
 };
 
 
 // 全体
 document.getElementById('koAll').addEventListener('change', (e) => {
-  enableKnockoutColoring = e.target.checked;
+  appState.enableKnockoutColoring = e.target.checked;
   vectorLayer.changed();
 });
 
@@ -322,31 +298,31 @@ document
       const value =
         item.dataset.value;
 
-      if (enabledKnockouts.has(value)) {
+      if (appState.enabledKnockouts.has(value)) {
 
-        enabledKnockouts.delete(value);
+        appState.enabledKnockouts.delete(value);
 
         item.classList.remove('active');
         item.classList.add('inactive');
 
-        knockoutPriority =
-          knockoutPriority.filter(
+        appState.knockoutPriority =
+          appState.knockoutPriority.filter(
             v => v !== value
           );
 
       } else {
 
-        enabledKnockouts.add(value);
+        appState.enabledKnockouts.add(value);
 
         item.classList.remove('inactive');
         item.classList.add('active');
 
-        knockoutPriority =
-          knockoutPriority.filter(
+        appState.knockoutPriority =
+          appState.knockoutPriority.filter(
             v => v !== value
           );
 
-        knockoutPriority.push(value);
+        appState.knockoutPriority.push(value);
       }
 
       // ミニマップ更新
@@ -410,8 +386,8 @@ map.on('singleclick', function(evt) {
 
   if (!feature) {
 
-    selectedFeature = null;
-    hoveredFeature = null;
+    appState.selectedFeature = null;
+    appState.hoveredFeature = null;
 
     detailPopup.setPosition(undefined);
     hoverPopup.setPosition(undefined);
@@ -421,7 +397,7 @@ map.on('singleclick', function(evt) {
     return;
   }
 
-  selectedFeature = feature;
+  appState.selectedFeature = feature;
 
   hoverPopup.setPosition(undefined);
 
@@ -455,7 +431,7 @@ map.on('singleclick', function(evt) {
 // マウスホバー
 map.on('pointermove', function(evt) {
 
-  if (selectedFeature) {
+  if (appState.selectedFeature) {
     return;
   }
 
@@ -468,11 +444,11 @@ map.on('pointermove', function(evt) {
   map.getTargetElement().style.cursor =
     feature ? 'pointer' : '';
 
-  if (feature === hoveredFeature) {
+  if (feature === appState.hoveredFeature) {
     return;
   }
 
-  hoveredFeature = feature;
+  appState.hoveredFeature = feature;
 
   vectorLayer.changed();
 
@@ -526,8 +502,8 @@ function updatePriorityMap() {
   prioritySource.clear();
 
   const current =
-    knockoutPriority[
-      knockoutPriority.length - 1
+    appState.knockoutPriority[
+      appState.knockoutPriority.length - 1
     ];
 
   if (!current) {
