@@ -1,8 +1,9 @@
+import { knockoutColorMap } from "../config/colors.js";
+
 export function setupControls(
     state,
     vectorLayer,
-    updatePriorityMap,
-    knockoutColorMap
+    updatePriorityMap
 ) {
 
     function buildLegendLine(container, colors) {

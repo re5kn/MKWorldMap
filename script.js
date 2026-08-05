@@ -1,12 +1,5 @@
-import {
-  routeColorMap,
-  grandprixColorMap,
-  knockoutColorMap
-} from './config/colors.js';
-
 import { initProjection } from './config/projection.js';
 import { appState } from './state/appState.js'
-import { defaultStyle, highlightStyle, getStyle, getMultiColorStyle, getNeonHighlightStyle } from './map/style.js';
 import { createPriorityMap } from './minimap/priorityMap.js';
 import { setupPopup } from './map/popup.js';
 import { setupControls } from './ui/controls.js';
@@ -32,7 +25,7 @@ const {
 } = createPriorityMap(vectorSource, appState);
 
 // UIのセットアップ
-setupControls(appState, vectorLayer, updatePriorityMap, knockoutColorMap);
+setupControls(appState, vectorLayer, updatePriorityMap);
 
 // 吹き出し表示
 setupPopup(map, vectorLayer, appState);
