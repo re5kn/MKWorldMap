@@ -30,12 +30,10 @@ setupControls(appState, vectorLayer, updatePriorityMap);
 // 吹き出し表示
 setupPopup(map, vectorLayer, appState);
 
-// 初期表示時に地図全体をうつす
-vectorSource.on('featuresloadend', () => {
-  map.getView().fit(vectorSource.getExtent());
-});
-
-// 初期表示時のミニマップ
-vectorSource.on('featuresloadend', () => {
-  updatePriorityMap();
+// 初期表示時の処理
+vectorSource.on('featuresloadend',() => {
+    // 地図全体をうつす
+    map.getView().fit(vectorSource.getExtent());
+    // ミニマップ更新
+    updatePriorityMap();
 });
