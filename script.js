@@ -59,10 +59,7 @@ const {
 
 const {
     updatePriorityMap
-} = createPriorityMap(
-    vectorSource,
-    appState
-);
+} = createPriorityMap(vectorSource, appState);
 
 
 map.addLayer(vectorLayer);
