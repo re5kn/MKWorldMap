@@ -18,34 +18,12 @@ import { setupControls } from './ui/controls.js';
 
 import { createVectorLayer } from './map/vectorLayer.js';
 
+import { createMap, createImageLayer } from './map/createMap.js';
+
 initProjection();
 
-// =========================
-// ③ 地図作成
-// =========================
-const map = new ol.Map({
-target: 'map',
-view: new ol.View({
-    projection: 'EPSG:6680', // 表示はWeb Mercator
-    center: [0, 0],
-    zoom: 2,
-    minZoom: 13
-})
-});
-
-
-const imageLayer = new ol.layer.Image({
-  source: new ol.source.ImageStatic({
-    url: './mkwmap2.png',
-    projection: 'EPSG:6680',
-    imageExtent: [
-      0,
-      -13339.44,
-      15803.34,
-      0
-    ]
-  })
-});
+const map = createMap();
+const imageLayer = createImageLayer();
 
 map.addLayer(imageLayer);
 
