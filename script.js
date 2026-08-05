@@ -14,6 +14,8 @@ import { createPriorityMap } from './minimap/priorityMap.js';
 
 import { setupPopup } from './map/popup.js';
 
+import { setupControls } from './ui/controls.js';
+
 initProjection();
 
 // =========================
@@ -72,34 +74,7 @@ const styleCache = {};
 
 
 
-function buildLegendLine(container, colors) {
 
-  container.innerHTML = '';
-
-  let height = 10;
-
-  for (const color of colors) {
-
-    const layer =
-      document.createElement('span');
-
-    layer.className =
-      'ko-line-layer';
-
-    layer.style.backgroundColor =
-      color;
-
-    layer.style.height =
-      `${height}px`;
-
-    layer.style.top =
-      `${(10 - height) / 2}px`;
-
-    container.appendChild(layer);
-
-    height -= 4;
-  }
-}
 
 const vectorLayer = new ol.layer.Vector({
   source: vectorSource,
@@ -198,81 +173,14 @@ vectorSource.on('featuresloadend', () => {
     });
   });
   
-document.getElementById('gpToggle').onchange = e => {
-  appState.enableGrandprixColoring = e.target.checked;
-  vectorLayer.changed();
-};
 
+setupControls(appState, vectorLayer, updatePriorityMap, knockoutColorMap);
 
-// 全体
-document.getElementById('koAll').addEventListener('change', (e) => {
-  appState.enableKnockoutColoring = e.target.checked;
-  vectorLayer.changed();
-});
-
-// 個別
-document
-  .querySelectorAll('.ko-item')
-  .forEach(item => {
-
-    item.addEventListener('click', () => {
-
-      const value =
-        item.dataset.value;
-
-      if (appState.enabledKnockouts.has(value)) {
-
-        appState.enabledKnockouts.delete(value);
-
-        item.classList.remove('active');
-        item.classList.add('inactive');
-
-        appState.knockoutPriority =
-          appState.knockoutPriority.filter(
-            v => v !== value
-          );
-
-      } else {
-
-        appState.enabledKnockouts.add(value);
-
-        item.classList.remove('inactive');
-        item.classList.add('active');
-
-        appState.knockoutPriority =
-          appState.knockoutPriority.filter(
-            v => v !== value
-          );
-
-        appState.knockoutPriority.push(value);
-      }
-
-      // ミニマップ更新
-      updatePriorityMap();
-
-      vectorLayer.changed();
-    });
-
-  });
 
 // document.getElementById('routeToggle').onchange = e => {
 //   enableRouteColoring = e.target.checked;
 //   vectorLayer.changed();
 // };
-
-// 左ペインの色分けを出す
-document
-  .querySelectorAll('.ko-item')
-  .forEach(item => {
-
-    const value = item.dataset.value;
-
-    buildLegendLine(
-      item.querySelector('.ko-line'),
-      knockoutColorMap[value]
-    );
-
-  });
 
 // 吹き出し表示
 setupPopup(map, vectorLayer, appState);
