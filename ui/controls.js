@@ -26,6 +26,17 @@ export function setupControls(
       }
     };
 
+    document.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', () => {
+            if (cb.checked) {
+                state.visibleTypes.add(cb.value);
+            } else {
+                state.visibleTypes.delete(cb.value);
+            }
+            vectorLayer.changed();
+        });
+    });
+
     // グランプリ
     document.getElementById('gpToggle')
     .addEventListener('change', e => {

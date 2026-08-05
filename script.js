@@ -70,22 +70,6 @@ vectorSource.on('featuresloadend', () => {
   map.getView().fit(vectorSource.getExtent());
 });
 
-
-// =========================
-  // UIイベント
-  // =========================
-  document.querySelectorAll('input[type=checkbox]').forEach(cb => {
-    cb.addEventListener('change', () => {
-      if (cb.checked) {
-        appState.visibleTypes.add(cb.value);
-      } else {
-        appState.visibleTypes.delete(cb.value);
-      }
-      vectorLayer.changed(); // 再描画
-    });
-  });
-  
-
 setupControls(appState, vectorLayer, updatePriorityMap, knockoutColorMap);
 
 
