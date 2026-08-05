@@ -66,7 +66,6 @@ map.addLayer(vectorLayer);
 
   
 vectorSource.on('featuresloadend', () => {
-  console.log(vectorSource.getExtent());
   map.getView().fit(vectorSource.getExtent());
 });
 
