@@ -12,6 +12,8 @@ import { defaultStyle, highlightStyle, getStyle, getMultiColorStyle, getNeonHigh
 
 import { createPriorityMap } from './minimap/priorityMap.js';
 
+import { setupPopup } from './map/popup.js';
+
 initProjection();
 
 // =========================
@@ -68,12 +70,7 @@ const styleCache = {};
 
 
 
-// 中点ｹﾞﾄｰ
-function getFeatureCenter(feature) {
-  return feature
-    .getGeometry()
-    .getCoordinateAt(0.5);
-}
+
 
 function buildLegendLine(container, colors) {
 
@@ -277,122 +274,8 @@ document
 
   });
 
-
-console.log('map=' ,map);
-// 吹き出しを出す
-const hoverPopupElement =
-  document.getElementById('hover-popup');
-
-const detailPopupElement =
-  document.getElementById('detail-popup');
-
-const hoverPopup = new ol.Overlay({
-  element: hoverPopupElement,
-  positioning: 'top-left',
-  offset: [15, 15]
-});
-
-const detailPopup = new ol.Overlay({
-  element: detailPopupElement,
-  offset: [0, -10],
-  positioning: 'bottom-center'
-});
-
-map.addOverlay(hoverPopup);
-map.addOverlay(detailPopup);
-
-map.on('singleclick', function(evt) {
-
-  const feature =
-    map.forEachFeatureAtPixel(
-      evt.pixel,
-      f => f
-    );
-
-  if (!feature) {
-
-    appState.selectedFeature = null;
-    appState.hoveredFeature = null;
-
-    detailPopup.setPosition(undefined);
-    hoverPopup.setPosition(undefined);
-
-    vectorLayer.changed();
-
-    return;
-  }
-
-  appState.selectedFeature = feature;
-
-  hoverPopup.setPosition(undefined);
-
-  detailPopupElement.innerHTML = `
-     <b>FID</b>:
-    ${feature.get('fid')}<br>
-
-    <b>highway</b>:
-    ${feature.get('highway')}<br>
-
-    <b>type</b>:
-    ${feature.get('type')}<br>
-
-    <b>length</b>:
-    ${feature.get('e_length')} m<br>
-
-    <b>grandprix</b>:
-    ${feature.get('grandprix') || '-'}<br>
-
-    <b>knockout</b>:
-    ${(feature.get('knockout3') || []).join(', ')}
-  `;
-
-  detailPopup.setPosition(
-    getFeatureCenter(feature)
-  );
-
-  vectorLayer.changed();
-});
-
-// マウスホバー
-map.on('pointermove', function(evt) {
-
-  if (appState.selectedFeature) {
-    return;
-  }
-
-  const feature =
-    map.forEachFeatureAtPixel(
-      evt.pixel,
-      f => f
-    );
-
-  map.getTargetElement().style.cursor =
-    feature ? 'pointer' : '';
-
-  if (feature === appState.hoveredFeature) {
-    return;
-  }
-
-  appState.hoveredFeature = feature;
-
-  vectorLayer.changed();
-
-  if (!feature) {
-    hoverPopup.setPosition(undefined);
-    return;
-  }
-
-  hoverPopupElement.innerHTML = `
-    <b>FID:</b>
-    ${feature.get('fid')}
-    <br>
-    <i>道路をクリックして詳細を表示</i>
-  `;
-
-  hoverPopup.setPosition(
-    evt.coordinate
-  );
-});
+// 吹き出し表示
+setupPopup(map, vectorLayer, appState);
 
 // 初期表示時のミニマップ
 vectorSource.on('featuresloadend', () => {
