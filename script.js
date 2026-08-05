@@ -22,17 +22,16 @@ import { createMap, createImageLayer } from './map/createMap.js';
 
 initProjection();
 
+// 地図の定義
 const map = createMap();
 const imageLayer = createImageLayer();
-
-map.addLayer(imageLayer);
-
-
-
 const {
     vectorSource,
     vectorLayer
 } = createVectorLayer(appState);
+
+map.addLayer(imageLayer);
+map.addLayer(vectorLayer);
 
 
 const {
@@ -40,7 +39,6 @@ const {
 } = createPriorityMap(vectorSource, appState);
 
 
-map.addLayer(vectorLayer);
 
   
 vectorSource.on('featuresloadend', () => {
