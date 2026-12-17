@@ -56,7 +56,9 @@ export function setupPopup(
       }
     
       state.selectedFeature = feature;
-    
+      // 選択中は pointermove でホバーが更新されないため、ここで解除する
+      state.hoveredFeature = null;
+
       hoverPopup.setPosition(undefined);
     
       detailPopupElement.innerHTML = `
