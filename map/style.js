@@ -1,3 +1,5 @@
+const styleCache = {};
+
 // スタイル
 export const defaultStyle = new ol.style.Style({
   stroke: new ol.style.Stroke({
